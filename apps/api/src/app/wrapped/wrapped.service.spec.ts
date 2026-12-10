@@ -12,10 +12,11 @@ jest.mock('./wrapped.schema', () => ({ Play: class Play {}, Viewer: class Viewer
 
 const lean = (value: unknown) => ({ lean: async () => value })
 
-const now = Date.now() / 1000
+// Mid-year: a play in December already belongs to the next edition, which is not open yet
+const watched_at = Date.UTC(new Date().getFullYear(), 5, 15) / 1000
 
 const serviceOf = ({ watched = true, contentType = 'image/jpeg', editions = [] as { year: number, enabled?: boolean }[], frozen = [] as number[], thumb = '/library/metadata/1/thumb/2' } = {}) => {
-  const playModel = { find: jest.fn(() => lean(watched ? [{ started: now }] : [])) }
+  const playModel = { find: jest.fn(() => lean(watched ? [{ started: watched_at }] : [])) }
   const editionModel = { find: jest.fn(() => lean(frozen.map((year) => ({ year })))) }
   const guestModel = {
     findOne: jest.fn(({ wrapped_token }) => lean(wrapped_token === 'token' ? { email: 'guest@example.com', name: 'Guest' } : null)),
