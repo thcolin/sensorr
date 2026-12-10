@@ -7,6 +7,7 @@ import { scrollToTop } from '@sensorr/utils'
 import { LoadingBar } from '../LoadingBar'
 import { useDeviceContext } from '../../contexts/Device/Device'
 import { useSearchContext } from '../../contexts/Search/Search'
+import { detailsDrawerContext, useDetailsDrawerContext } from '../../contexts/DetailsDrawer/context'
 import { Input as SearchInput, Results as SearchResults, History as SearchHistory } from './elements/Search'
 import { Notifications } from './elements/Notifications'
 import Navigation from './elements/Navigation'
@@ -199,6 +200,7 @@ const Header = ({ ...props }) => {
   const location = useLocation()
   const { pwa, ios } = useDeviceContext()
   const { results, loading, clear, historyDisplay, history } = useSearchContext() as any
+  const drawer = useDetailsDrawerContext()
   const extanded = results !== null || loading
   const statusBar = pwa && ios
 
@@ -217,7 +219,10 @@ const Header = ({ ...props }) => {
         <div sx={Header.styles.history}>
           <SearchHistory />
         </div>
-        <SearchResults />
+        {/* The open results lie above the details drawer: their posters follow their link */}
+        <detailsDrawerContext.Provider value={{ ...drawer, open: null }}>
+          <SearchResults />
+        </detailsDrawerContext.Provider>
       </div>
       <Navigation display='web' />
       <hr sx={{ variant: 'hr.default' }} {...props} />
