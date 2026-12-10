@@ -4,6 +4,8 @@ import { CardsService } from './cards.service'
 // Only the share is read here; loading the real service pulls modules the API's jest setup cannot compile
 jest.mock('./wrapped.service', () => ({ WrappedService: class WrappedService {} }))
 jest.mock('puppeteer-core', () => ({}))
+// No card is kept yet: a read of the real folder can outlast the draw a test holds, and the card would be drawn twice
+jest.mock('node:fs/promises', () => ({ ...jest.requireActual('node:fs/promises'), readFile: jest.fn(async () => { throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' }) }) }))
 
 const serviceOf = () => {
   const wrappedService = { share: jest.fn(async () => ({ year: 2025, look: { theme: 'tele', choice: true } })) }
